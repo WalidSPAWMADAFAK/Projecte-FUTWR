@@ -1,6 +1,7 @@
 package com.example.futwr
 
 import android.app.AlertDialog
+import android.content.Context
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -25,7 +26,8 @@ class NoticiaAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): NoticiaViewHolder {
-        val view = LayoutInflater.from(parent.context).inflate(R.layout.item_noticia, parent, false)
+        val view = LayoutInflater.from(parent.context)
+            .inflate(R.layout.item_noticia, parent, false)
         return NoticiaViewHolder(view)
     }
 
@@ -36,10 +38,10 @@ class NoticiaAdapter(
         holder.tvComentarios.text = noticia.comentarios
         holder.imgNoticia.setImageResource(noticia.imagenResId)
 
-
         holder.btnComentarItem.setOnClickListener {
             onComentarClick(noticia)
         }
+
         holder.itemView.setOnLongClickListener {
             val context = holder.itemView.context
             val opciones = arrayOf("Modificar noticia", "Eliminar noticia")
@@ -70,7 +72,13 @@ class NoticiaAdapter(
         Log.d("FUTWR_EVENT", "Noticia añadida con éxito: ${noticia.titulo}")
     }
 
-    private fun mostrarDialogoModificar(context: android.content.Context, position: Int) {
+    fun actualizarLista(nuevasNoticias: List<Noticia>) {
+        listaNoticias.clear()
+        listaNoticias.addAll(nuevasNoticias)
+        notifyDataSetChanged()
+    }
+
+    private fun mostrarDialogoModificar(context: Context, position: Int) {
         val input = EditText(context)
         input.setText(listaNoticias[position].titulo)
 
@@ -90,7 +98,7 @@ class NoticiaAdapter(
             .show()
     }
 
-    private fun eliminarNoticia(context: android.content.Context, position: Int) {
+    private fun eliminarNoticia(context: Context, position: Int) {
         val noticiaEliminada = listaNoticias.removeAt(position)
         notifyItemRemoved(position)
         Toast.makeText(context, "Noticia eliminada", Toast.LENGTH_SHORT).show()
