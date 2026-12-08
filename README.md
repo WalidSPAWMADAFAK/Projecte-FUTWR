@@ -33,3 +33,25 @@ Els ViewModels (LoginViewModel i RegisterViewModel) contenen tota la lògica de 
 D'aquesta manera la lògica queda separada de la vista i la pantalla reacciona automàticament quan l'usuari intenta iniciar sessió o registrar-se amb dades incorrectes o vàlides.
 
 Accesibilitat:Apart de canvis pendents i millores en aquesta activitat concreta no s'ha treballat l'accesibilitat degut a que no es demana.
+
+
+FUTWR Activitat 07.2: Filtre_Llista
+
+Aplicació Android desenvolupada en Kotlin que implementa la gestió dinàmica d'una llista de notícies esportives mitjançant RecyclerView, arquitectura ViewModel + LiveData, menús emergents PopupMenu, filtrat amb moltes opcions variades de futbol i millores d'accessibilitat.
+
+Classes Principals
+
+Noticia: Model de dades amb titulo, cuerpo, comentarios, imagenResId i categoria (amb valor per defecte Partits).
+NoticiaViewModel: Manté la llista completa original de notícies i exposa noticiasFiltradas mitjançant LiveData. Centralitza les operacions CRUD (agregarNoticia, modificarNoticia, eliminarNoticia) i el filtrat sense perdre l'estat de la llista subjacent.
+NoticiaAdapter i NoticiaViewHolder : Vincula cada ítem a la seva vista (tvTituloNoticia, tvCuerpoNoticia, tvComentariosInfo, imgNoticia, btnComentar), permet gestionar notícies mitjançant pulsació llarga (modificar títol, cos i categoria o eliminar) i delega els canvis a NoticiaViewModel.
+
+Filtrat Multicriteri
+
+El filtrat es resol combinant dos criteris en NoticiaViewModel:
+1. Categoria (PopupMenu): Totes les notícies, Jugadores, Laliga, Serie A, Premier League i Champions League.
+2. Cerca per text (etBuscar + TextWatcher): Filtra en temps real per coincidències en títol, cos o categoria, acumulant-se amb la categoria seleccionada.
+
+Usabilitat i Accessibilitat (RA3 - 1708)
+
+Etiquetes contentDescription: Afegides en botons (btnBuscar, btnLogin, btnFiltros, btnAyuda, btnPreferencias), logotip, camp de cerca, RecyclerView i elements dinàmics de l'adaptador (imgNoticia i btnComentar amb el títol de cada notícia).
+Àrees tàctils de 48dp: Ajustades en els controls interactius principals d'activity_main.xml per facilitar la interacció tàctil.
