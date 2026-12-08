@@ -48,10 +48,10 @@ NoticiaAdapter i NoticiaViewHolder : Vincula cada ítem a la seva vista (tvTitul
 Filtrat Multicriteri
 
 El filtrat es resol combinant dos criteris en NoticiaViewModel:
-1. Categoria (PopupMenu): Totes les notícies, Jugadores, Laliga, Serie A, Premier League i Champions League.
-2. Cerca per text (etBuscar + TextWatcher): Filtra en temps real per coincidències en títol, cos o categoria, acumulant-se amb la categoria seleccionada.
+Categoria "PopupMenu2: Totes les notícies, Jugadores, Laliga, Serie A, Premier League i Champions League.
+Cerca per text (etBuscar + TextWatcher): Filtra en temps real per coincidències en títol, cos o categoria, acumulant-se amb la categoria seleccionada.
 
-Usabilitat i Accessibilitat (RA3 - 1708)
+Usabilitat i Accessibilitat
 
 Etiquetes contentDescription: Afegides en botons (btnBuscar, btnLogin, btnFiltros, btnAyuda, btnPreferencias), logotip, camp de cerca, RecyclerView i elements dinàmics de l'adaptador (imgNoticia i btnComentar amb el títol de cada notícia).
 Àrees tàctils de 48dp: Ajustades en els controls interactius principals d'activity_main.xml per facilitar la interacció tàctil.
