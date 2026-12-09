@@ -1,12 +1,20 @@
 package com.example.futwr
 
+import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
+import android.text.Editable
+import android.text.InputType
+import android.text.TextWatcher
 import android.view.View
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.Spinner
+import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
@@ -29,10 +37,24 @@ class MainActivity : AppCompatActivity() {
         rvNoticias = findViewById(R.id.rvNoticias)
         rvNoticias.layoutManager = LinearLayoutManager(this)
 
-        noticiaAdapter = NoticiaAdapter(mutableListOf()) { _ ->
-            val intent = Intent(this, ComentariosActivity::class.java)
-            startActivity(intent)
-        }
+        noticiaAdapter = NoticiaAdapter(
+            listaNoticias = mutableListOf(),
+            onComentarClick = { _ ->
+                val intent = Intent(this, ComentariosActivity::class.java)
+                startActivity(intent)
+            },
+            onModificarNoticia = { noticiaOriginal, nuevoTitulo, nuevoCuerpo, nuevaCategoria ->
+                noticiaViewModel.modificarNoticia(
+                    noticiaOriginal = noticiaOriginal,
+                    nuevoTitulo = nuevoTitulo,
+                    nuevoCuerpo = nuevoCuerpo,
+                    nuevaCategoria = nuevaCategoria
+                )
+            },
+            onEliminarNoticia = { noticia ->
+                noticiaViewModel.eliminarNoticia(noticia)
+            }
+        )
         rvNoticias.adapter = noticiaAdapter
 
         noticiaViewModel.noticiasFiltradas.observe(this) { noticias ->
@@ -82,44 +104,63 @@ class MainActivity : AppCompatActivity() {
         val etBuscar = findViewById<EditText>(R.id.etBuscar)
         val ivLogo = findViewById<ImageView>(R.id.ivLogo)
 
+        btnBuscar.contentDescription = "Buscar o mostrar campo de búsqueda de noticias"
+        etBuscar.contentDescription = "Escribe para filtrar noticias por texto"
+        ivLogo.contentDescription = "Logotipo FUTWR"
+
         btnBuscar.setOnClickListener {
             if (etBuscar.visibility == View.GONE) {
                 etBuscar.visibility = View.VISIBLE
                 ivLogo.visibility = View.GONE
                 etBuscar.requestFocus()
+                noticiaViewModel.filtrarPorTexto(etBuscar.text.toString())
             } else {
                 etBuscar.visibility = View.GONE
                 ivLogo.visibility = View.VISIBLE
                 etBuscar.setText("")
+                noticiaViewModel.filtrarPorTexto("")
             }
         }
 
+        etBuscar.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                noticiaViewModel.filtrarPorTexto(s?.toString() ?: "")
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+
         val btnPreferencias = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnPreferencias)
+        btnPreferencias.contentDescription = "Abrir preferencias de la aplicación"
         btnPreferencias.setOnClickListener {
             val intent = Intent(this, PreferenciasActivity::class.java)
             startActivity(intent)
         }
 
         val btnAyuda = findViewById<Button>(R.id.btnAyuda)
+        btnAyuda?.contentDescription = "Abrir tutorial y ayuda"
         btnAyuda?.setOnClickListener {
             val intent = Intent(this, TutorialActivity::class.java)
             startActivity(intent)
         }
 
         val btnLogin = findViewById<ImageButton>(R.id.btnLogin)
+        btnLogin?.contentDescription = "Abrir inicio de sesión"
         btnLogin?.setOnClickListener {
             val intent = Intent(this, LoginActivity::class.java)
             startActivity(intent)
         }
 
         val btnFiltros = findViewById<ImageButton>(R.id.btnFiltros)
+        btnFiltros?.contentDescription = "Abrir menú de acciones y filtros"
         btnFiltros?.setOnClickListener { view ->
             val popup = PopupMenu(this, view)
             popup.menu.add(0, 1, 0, "Filtros de Noticias")
-            popup.menu.add(0, 2, 1, "Mis Comentarios")
-            popup.menu.add(0, 3, 2, "Iniciar Sesión / Registro")
-            popup.menu.add(0, 4, 3, "Preferencias")
-            popup.menu.add(0, 5, 4, "Tutorial / Ayuda")
+            popup.menu.add(0, 2, 1, "Añadir Noticia")
+            popup.menu.add(0, 3, 2, "Mis Comentarios")
+            popup.menu.add(0, 4, 3, "Iniciar Sesión / Registro")
+            popup.menu.add(0, 5, 4, "Preferencias")
+            popup.menu.add(0, 6, 5, "Tutorial / Ayuda")
 
             popup.setOnMenuItemClickListener { item ->
                 when (item.itemId) {
@@ -128,18 +169,22 @@ class MainActivity : AppCompatActivity() {
                         true
                     }
                     2 -> {
-                        startActivity(Intent(this, MisComentariosActivity::class.java))
+                        mostrarDialogoNuevaNoticia()
                         true
                     }
                     3 -> {
-                        startActivity(Intent(this, LoginActivity::class.java))
+                        startActivity(Intent(this, MisComentariosActivity::class.java))
                         true
                     }
                     4 -> {
-                        startActivity(Intent(this, PreferenciasActivity::class.java))
+                        startActivity(Intent(this, LoginActivity::class.java))
                         true
                     }
                     5 -> {
+                        startActivity(Intent(this, PreferenciasActivity::class.java))
+                        true
+                    }
+                    6 -> {
                         startActivity(Intent(this, TutorialActivity::class.java))
                         true
                     }
@@ -148,6 +193,78 @@ class MainActivity : AppCompatActivity() {
             }
             popup.show()
         }
+    }
+
+    private fun mostrarDialogoNuevaNoticia() {
+        val categorias = arrayOf(
+            "Jugadores",
+            "Laliga",
+            "Serie A",
+            "Premier League",
+            "Champions League"
+        )
+
+        val contenedor = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 24, 48, 8)
+        }
+
+        val etTitulo = EditText(this).apply {
+            hint = "Título de la noticia"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        }
+
+        val etCuerpo = EditText(this).apply {
+            hint = "Descripción de la noticia"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        }
+
+        val spinnerCategoria = Spinner(this).apply {
+            adapter = ArrayAdapter(
+                this@MainActivity,
+                android.R.layout.simple_spinner_dropdown_item,
+                categorias
+            )
+        }
+
+        contenedor.addView(etTitulo)
+        contenedor.addView(etCuerpo)
+        contenedor.addView(spinnerCategoria)
+
+        AlertDialog.Builder(this)
+            .setTitle("Nueva noticia")
+            .setView(contenedor)
+            .setPositiveButton("Añadir") { _, _ ->
+                val titulo = etTitulo.text.toString().trim()
+                val cuerpo = etCuerpo.text.toString().trim()
+                val categoria = spinnerCategoria.selectedItem.toString()
+
+                if (titulo.isNotBlank() && cuerpo.isNotBlank()) {
+                    val imagenRes = when (categoria) {
+                        "Champions League" -> R.drawable.madrid_atenas
+                        "Laliga" -> R.drawable.clasico
+                        "Jugadores" -> R.drawable.kane
+                        "Serie A" -> R.drawable.atalantainter
+                        "Premier League" -> R.drawable.premier
+                        else -> R.drawable.clasico
+                    }
+
+                    noticiaViewModel.agregarNoticia(
+                        Noticia(
+                            titulo = titulo,
+                            cuerpo = cuerpo,
+                            comentarios = "Comentarios (0)",
+                            imagenResId = imagenRes,
+                            categoria = categoria
+                        )
+                    )
+                    Toast.makeText(this, "Noticia añadida", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this, "Rellena el título y la descripción", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
     }
 
     private fun mostrarMenuCategorias(anchorView: View) {

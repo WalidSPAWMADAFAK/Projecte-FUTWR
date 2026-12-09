@@ -20,10 +20,10 @@
 
         <ImageButton
             android:id="@+id/btnBuscar"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Buscar"
+            android:contentDescription="Buscar o mostrar campo de búsqueda de noticias"
             android:scaleType="fitCenter"
             android:src="@android:drawable/ic_menu_search"
             app:tint="#FF8000" />
@@ -31,28 +31,31 @@
         <EditText
             android:id="@+id/etBuscar"
             android:layout_width="0dp"
-            android:layout_height="40dp"
+            android:layout_height="48dp"
             android:layout_weight="1"
             android:layout_marginHorizontal="8dp"
+            android:autofillHints=""
+            android:background="@android:drawable/editbox_background_normal"
+            android:contentDescription="Campo de texto para filtrar noticias"
             android:hint="Buscar..."
-            android:visibility="gone"
-            android:textSize="14sp"
+            android:inputType="text"
             android:paddingHorizontal="8dp"
-            android:background="@android:drawable/editbox_background_normal" />
+            android:textSize="14sp"
+            android:visibility="gone" />
 
         <ImageView
             android:id="@+id/ivLogo"
             android:layout_width="0dp"
             android:layout_height="45dp"
             android:layout_weight="1"
+            android:contentDescription="Logotipo FUTWR"
             android:scaleType="centerInside"
-            android:src="@drawable/logo"
-            android:contentDescription="Logotipo FUTWR" />
+            android:src="@drawable/logo" />
 
         <ImageButton
             android:id="@+id/btnLogin"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:layout_marginEnd="8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Iniciar sesión"
@@ -62,10 +65,10 @@
 
         <ImageButton
             android:id="@+id/btnFiltros"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Filtros"
+            android:contentDescription="Abrir menú de filtros y acciones de noticias"
             android:scaleType="fitCenter"
             android:src="@drawable/menu"
             app:tint="#FF8000" />
@@ -77,6 +80,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:contentDescription="Lista de noticias deportivas"
         android:scrollbars="vertical"
         tools:listitem="@layout/item_noticia" />
 
@@ -90,10 +94,11 @@
         <Button
             android:id="@+id/btnAyuda"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             android:layout_weight="1"
             android:layout_marginEnd="8dp"
             android:backgroundTint="#FF8000"
+            android:contentDescription="Abrir pantalla de ayuda y tutorial"
             android:text="Ayuda"
             android:textColor="#FFFFFF"
             android:textStyle="bold"
@@ -102,8 +107,9 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPreferencias"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             android:backgroundTint="#FF8000"
+            android:contentDescription="Abrir preferencias de la aplicación"
             android:textColor="#FFFFFF"
             android:textStyle="bold"
             app:cornerRadius="8dp"
